@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBVAP — AI Border Surveillance & Perimeter Defense Platform</title>
+<meta name="description" content="IBVAP: an air-gapped, edge-native C4ISR platform for border surveillance — YOLOv11 perception, neural tracking, facial recognition, HSRP ANPR, explainable threat fusion and a BSA 2023 §63 forensic evidence vault.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232ee6a8' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Cpath d='M12 12 L19 5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05080d; --bg2:#070c14; --panel:#0a111c; --panel2:#0d1522;
+    --ink:#e9f2f8; --ink2:#9db4c6; --ink3:#5f7488;
+    --line:rgba(125,190,230,.14); --line2:rgba(125,190,230,.08);
+    --sig:#2ee6a8; --sig-dim:rgba(46,230,168,.14);
+    --amber:#f5b544; --red:#ff4d5e; --cyan:#38d6f5;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --fd:"Space Grotesk",sans-serif; --fb:"Inter",sans-serif; --fm:"JetBrains Mono",monospace; --fs:"Instrument Serif",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--fb);background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  ::selection{background:var(--sig);color:#03130c}
+  :focus-visible{outline:2px solid var(--sig);outline-offset:3px}
+  .mono{font-family:var(--fm)}
+  .serif{font-family:var(--fs);font-style:italic;font-weight:400}
+  .rv{opacity:0;transform:translateY(30px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .rv.in{opacity:1;transform:none}
+  .rv-d1{transition-delay:.08s}.rv-d2{transition-delay:.16s}.rv-d3{transition-delay:.24s}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+  .kicker{font-family:var(--fm);font-size:11.5px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--sig)}
+  .kicker::before{content:"▸ "}
+  .sec-title{font-family:var(--fd);font-weight:700;font-size:clamp(32px,5vw,58px);line-height:1.04;letter-spacing:-.02em;margin-top:14px}
+  .sec-sub{color:var(--ink2);font-size:16.5px;max-width:680px;margin-top:14px}
+  section{padding:clamp(70px,11vh,130px) 0;position:relative}
+
+  /* corner-bracket HUD panel */
+  .hud{position:relative;background:var(--panel);border:1px solid var(--line)}
+  .hud::before,.hud::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--sig);z-index:2}
+  .hud::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+  .hud::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+
+  /* ===== top HUD bar ===== */
+  .topbar{position:fixed;inset:0 0 auto 0;z-index:80;background:rgba(5,8,13,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 clamp(14px,3.4vw,40px);height:60px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+  .brand .mark{width:34px;height:34px;border:1px solid var(--sig);display:flex;align-items:center;justify-content:center;color:var(--sig)}
+  .brand b{font-family:var(--fd);font-size:19px;letter-spacing:.06em}
+  .brand small{display:block;font-family:var(--fm);font-size:8.5px;letter-spacing:.3em;color:var(--ink3);text-transform:uppercase}
+  .hud-strip{display:flex;gap:18px;align-items:center;font-family:var(--fm);font-size:11px;color:var(--ink2);letter-spacing:.06em}
+  .hud-strip .dot{width:7px;height:7px;border-radius:50%;background:var(--sig);display:inline-block;margin-right:6px;animation:blink 2s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  .hud-strip b{color:var(--ink);font-weight:500}
+  .nav-links{display:flex;gap:22px;align-items:center}
+  .nav-links a{color:var(--ink2);text-decoration:none;font-family:var(--fm);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase}
+  .nav-links a:hover{color:var(--sig)}
+  .btn{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 24px;border-radius:2px;font-family:var(--fd);font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.25s}
+  .btn.sig{background:var(--sig);color:#03130c}
+  .btn.sig:hover{filter:brightness(1.12)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--sig);color:var(--sig)}
+  .btn.sm{min-height:40px;padding:0 16px;font-size:13.5px}
+  @media (max-width:1080px){.hud-strip .hide-m{display:none}}
+  @media (max-width:760px){.nav-links a:not(.btn){display:none}.hud-strip{display:none}}
+
+  /* ===== hero ===== */
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:120px 0 56px;overflow:hidden;
+    background:
+      radial-gradient(90% 60% at 78% 8%, rgba(46,230,168,.09), transparent 55%),
+      radial-gradient(70% 50% at 8% 96%, rgba(56,214,245,.07), transparent 55%),
+      linear-gradient(180deg,#04070c, var(--bg) 70%)}
+  .grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(80% 70% at 50% 40%,#000 30%,transparent 100%);pointer-events:none}
+  #radar{position:absolute;right:-140px;top:50%;transform:translateY(-52%);width:min(760px,86vw);aspect-ratio:1;opacity:.85;pointer-events:none}
+  .hero-in{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(26px,4vw,60px);align-items:center}
+  .hero-kicker{font-family:var(--fm);font-size:11.5px;font-weight:700;letter-spacing:.32em;color:var(--sig);text-transform:uppercase}
+  .hero h1{font-family:var(--fd);font-weight:700;font-size:clamp(42px,6.4vw,84px);line-height:1.0;letter-spacing:-.025em;margin-top:18px}
+  .hero h1 .serif{color:var(--sig);letter-spacing:-.01em}
+  .hero-lede{color:var(--ink2);font-size:clamp(15.5px,1.7vw,18.5px);max-width:560px;margin-top:20px}
+  .hero-lede b{color:var(--ink);font-weight:600}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:38px;max-width:640px}
+  .hstat{background:rgba(7,12,20,.92);padding:14px 16px}
+  .hstat b{font-family:var(--fd);font-size:clamp(19px,2.2vw,26px);font-weight:700;display:block;color:var(--ink)}
+  .hstat b em{font-style:normal;color:var(--sig)}
+  .hstat span{font-family:var(--fm);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+  /* mock feed */
+  .feed{position:relative;overflow:hidden;background:#04070c}
+  .feed-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-family:var(--fm);font-size:10.5px;letter-spacing:.12em;color:var(--ink2)}
+  .feed-head .rec{color:var(--red);font-weight:700}
+  .feed-head .rec i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:5px;animation:blink 1.4s infinite}
+  .feed-view{position:relative;aspect-ratio:16/10;background:
+    radial-gradient(120% 100% at 50% 0%, #0c1a26 0%, #060d16 55%, #03060a 100%)}
+  .feed-view::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(125,190,230,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(125,190,230,.05) 1px,transparent 1px);background-size:34px 34px}
+  .terrain{position:absolute;inset:auto 0 0 0;height:44%;background:linear-gradient(180deg,transparent,#0a1a12 30%,#07130c);clip-path:polygon(0 62%,12% 44%,26% 56%,40% 34%,55% 48%,68% 30%,82% 46%,100% 36%,100% 100%,0 100%);opacity:.9}
+  .fence{position:absolute;left:4%;right:4%;top:58%;border-top:2px dashed rgba(255,77,94,.75)}
+  .fence span{position:absolute;top:-19px;right:0;font-family:var(--fm);font-size:9px;letter-spacing:.2em;color:var(--red)}
+  .scanline{position:absolute;left:0;right:0;height:64px;top:-64px;background:linear-gradient(180deg,transparent,rgba(46,230,168,.13),transparent);animation:scan 5.5s linear infinite}
+  @keyframes scan{to{transform:translateY(calc(100% + 420px))}}
+  .bbox{position:absolute;border:1.5px solid var(--sig);z-index:3}
+  .bbox .tag{position:absolute;top:-19px;left:-1.5px;background:var(--sig);color:#03130c;font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:.08em;padding:2px 6px;white-space:nowrap}
+  .bbox.warn{border-color:var(--amber)}.bbox.warn .tag{background:var(--amber);color:#1a1002}
+  .bbox.alert{border-color:var(--red)}.bbox.alert .tag{background:var(--red);color:#fff}
+  .bbox.b1{width:17%;height:26%;left:16%;top:44%;animation:track1 9s ease-in-out infinite alternate}
+  .bbox.b2{width:24%;height:20%;right:12%;top:52%;animation:track2 11s ease-in-out infinite alternate}
+  .bbox.b3{width:12%;height:19%;left:56%;top:30%;animation:track3 8s ease-in-out infinite alternate}
+  @keyframes track1{from{transform:translate(0,0)}to{transform:translate(120%,16%)}}
+  @keyframes track2{from{transform:translate(0,0)}to{transform:translate(-46%,-8%)}}
+  @keyframes track3{from{transform:translate(0,0)}to{transform:translate(-60%,10%)}}
+  .trail{position:absolute;border-top:1.5px dotted rgba(46,230,168,.6);z-index:2}
+  .feed-foot{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+  .feed-foot div{background:var(--panel);padding:9px 12px;font-family:var(--fm);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+  .feed-foot b{display:block;font-size:14px;color:var(--ink);letter-spacing:0;margin-top:2px}
+  .feed-note{font-family:var(--fm);font-size:10px;color:var(--ink3);letter-spacing:.08em;margin-top:10px;text-align:right}
+  @media (max-width:980px){.hero-in{grid-template-columns:1fr}#radar{opacity:.4;right:-220px}}
+  @media (max-width:560px){.hero-stats{grid-template-columns:repeat(2,1fr)}.feed-foot{grid-template-columns:repeat(2,1fr)}}
+
+  /* marquee */
+  .marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;background:var(--bg2);padding:13px 0}
+  .mq-track{display:flex;width:max-content;animation:mq 30s linear infinite}
+  .mq-track span{font-family:var(--fm);font-size:12.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;padding-right:12px}
+  .mq-track i{font-style:normal;color:var(--sig);padding-right:12px}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  /* problem cards */
+  .fail-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:44px}
+  .fail{grid-column:span 2;background:var(--panel);border:1px solid var(--line);padding:24px;position:relative;overflow:hidden}
+  .fail:nth-child(4),.fail:nth-child(5){grid-column:span 3}
+  .fail .num{font-family:var(--fm);font-size:11px;color:var(--red);letter-spacing:.24em;font-weight:700}
+  .fail h3{font-family:var(--fd);font-size:19px;font-weight:700;margin-top:10px;letter-spacing:.01em}
+  .fail p{color:var(--ink2);font-size:14.5px;margin-top:8px}
+  .fail .big{font-family:var(--fd);font-size:34px;font-weight:700;color:var(--ink);margin-top:14px}
+  .fail .big em{font-style:normal;color:var(--red)}
+  @media (max-width:900px){.fail{grid-column:span 3}.fail:nth-child(4),.fail:nth-child(5){grid-column:span 3}}
+  @media (max-width:600px){.fail{grid-column:span 6 !important}}
+
+  /* engines */
+  .engines{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:46px}
+  .engine{background:var(--panel);border:1px solid var(--line);padding:28px;display:flex;flex-direction:column}
+  .engine .tagline{font-family:var(--fm);font-size:10.5px;letter-spacing:.26em;color:var(--sig);text-transform:uppercase;font-weight:700}
+  .engine h3{font-family:var(--fd);font-size:24px;font-weight:700;margin-top:12px;line-height:1.15}
+  .engine p{color:var(--ink2);font-size:14.5px;margin-top:10px}
+  .engine ul{list-style:none;margin-top:16px;display:flex;flex-direction:column;gap:9px}
+  .engine li{font-size:13.5px;color:var(--ink2);padding-left:18px;position:relative}
+  .engine li::before{content:"▸";position:absolute;left:0;color:var(--sig)}
+  .engine li b{color:var(--ink);font-weight:600}
+  .engine .viz{margin-top:auto;padding-top:22px}
+  .luxbar{height:10px;border-radius:2px;background:linear-gradient(90deg,#0b1220,#274b6d 34%,#7fb6d9 62%,#eaf6ff);position:relative}
+  .luxbar i{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--amber);left:24%}
+  .luxbar i::after{content:"60 LUX → ENHANCE";position:absolute;top:-20px;left:-6px;font-family:var(--fm);font-size:9px;letter-spacing:.14em;color:var(--amber);white-space:nowrap}
+  .plate{display:flex;gap:3px;font-family:var(--fm);font-weight:700;font-size:clamp(15px,1.9vw,20px)}
+  .plate span{flex:1;text-align:center;padding:9px 0;background:#0a1420;border:1px solid var(--line);color:var(--ink)}
+  .plate span.a{border-color:rgba(46,230,168,.55);color:var(--sig)}
+  .plate span.n{border-color:rgba(56,214,245,.55);color:var(--cyan)}
+  .plate-legend{display:flex;gap:14px;margin-top:9px;font-family:var(--fm);font-size:9.5px;letter-spacing:.12em;color:var(--ink3);text-transform:uppercase;flex-wrap:wrap}
+  .emb{display:flex;gap:3px;align-items:flex-end;height:44px}
+  .emb i{flex:1;background:linear-gradient(180deg,var(--sig),rgba(46,230,168,.25));min-height:4px}
+  @media (max-width:980px){.engines{grid-template-columns:1fr}}
+
+  /* sector map */
+  .sector{margin-top:46px;background:var(--panel);border:1px solid var(--line);padding:clamp(16px,3vw,30px)}
+  .sector svg{width:100%;height:auto;display:block}
+  .sector-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-family:var(--fm);font-size:10.5px;letter-spacing:.14em;color:var(--ink2);text-transform:uppercase}
+  .sector-legend i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px}
+  .track-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+  .tcard{background:var(--panel);border:1px solid var(--line);padding:20px}
+  .tcard h4{font-family:var(--fd);font-size:16.5px;font-weight:700}
+  .tcard p{color:var(--ink2);font-size:13.5px;margin-top:7px}
+  .tcard .mono{color:var(--sig);font-size:11px;letter-spacing:.16em}
+  @media (max-width:900px){.track-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.track-grid{grid-template-columns:1fr}}
+
+  /* threat fusion */
+  .fusion{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:46px;align-items:start}
+  .formula{background:var(--panel);border:1px solid var(--line);padding:26px}
+  .formula .eq{font-family:var(--fm);font-size:clamp(13px,1.6vw,16px);color:var(--ink);background:#050a12;border:1px solid var(--line2);padding:16px;overflow-x:auto;white-space:nowrap}
+  .formula .eq b{color:var(--sig)}
+  .signals{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+  .signal{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;font-size:13.5px;color:var(--ink2)}
+  .signal .sym{font-family:var(--fm);color:var(--cyan);font-weight:700}
+  .signal .w{font-family:var(--fm);font-size:11px;color:var(--ink3)}
+  .slider-box{background:var(--panel);border:1px solid var(--line);padding:26px}
+  .score-read{display:flex;align-items:baseline;gap:14px}
+  .score-num{font-family:var(--fd);font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .score-band{font-family:var(--fm);font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+  input[type=range]{width:100%;margin:22px 0 8px;accent-color:var(--sig);height:36px;cursor:pointer}
+  .scalebar{height:8px;display:flex;border:1px solid var(--line)}
+  .scalebar i{flex:1}
+  .scale-labels{display:flex;justify-content:space-between;font-family:var(--fm);font-size:9.5px;color:var(--ink3);margin-top:6px}
+  .action-box{margin-top:18px;border:1px solid var(--line);padding:16px;font-size:14.5px;color:var(--ink2);min-height:76px}
+  .action-box b{color:var(--ink)}
+  @media (max-width:900px){.fusion{grid-template-columns:1fr}}
+
+  /* vault */
+  .vault{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:46px;align-items:stretch}
+  .chain{background:var(--panel);border:1px solid var(--line);padding:26px;overflow:hidden}
+  .block{border:1px solid var(--line);background:#060b13;padding:13px 15px;font-family:var(--fm);font-size:11.5px;color:var(--ink2);position:relative}
+  .block b{color:var(--sig);font-weight:700}
+  .block .hash{color:var(--cyan);word-break:break-all}
+  .link-line{width:2px;height:20px;background:var(--sig);margin:0 auto;opacity:.55}
+  .vault-cards{display:grid;gap:14px}
+  .vcard{background:var(--panel);border:1px solid var(--line);padding:22px}
+  .vcard h4{font-family:var(--fd);font-size:17px;font-weight:700}
+  .vcard p{color:var(--ink2);font-size:14px;margin-top:7px}
+  .vcard .mono{color:var(--amber);font-size:11px;letter-spacing:.18em}
+  @media (max-width:900px){.vault{grid-template-columns:1fr}}
+
+  /* console gallery */
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:46px}
+  .shot{background:var(--panel);border:1px solid var(--line);overflow:hidden;cursor:zoom-in}
+  .shot img{width:100%;height:auto;display:block;transition:transform .6s var(--ease)}
+  .shot:hover img{transform:scale(1.02)}
+  .shot figcaption{padding:15px 18px;border-top:1px solid var(--line)}
+  .shot figcaption b{font-family:var(--fd);font-size:15.5px;display:block}
+  .shot figcaption span{color:var(--ink2);font-size:13px}
+  .shot .mono{color:var(--sig);font-size:10px;letter-spacing:.22em}
+  @media (max-width:820px){.shots{grid-template-columns:1fr}}
+  .lightbox{position:fixed;inset:0;z-index:120;background:rgba(2,4,8,.94);display:none;align-items:center;justify-content:center;padding:22px}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:min(1240px,96vw);max-height:88vh;border:1px solid var(--line)}
+  .lightbox button{position:absolute;top:18px;right:18px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:19px;cursor:pointer}
+
+  /* pipeline */
+  .pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:46px;border:1px solid var(--line)}
+  .stage{background:var(--panel);padding:24px 20px;border-right:1px solid var(--line);position:relative}
+  .stage:last-child{border-right:0}
+  .stage .n{font-family:var(--fm);font-size:10.5px;color:var(--sig);letter-spacing:.24em;font-weight:700}
+  .stage h4{font-family:var(--fd);font-size:17px;font-weight:700;margin-top:10px;line-height:1.2}
+  .stage p{color:var(--ink2);font-size:13px;margin-top:8px}
+  .stage::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);z-index:2;width:22px;height:22px;background:var(--bg);border:1px solid var(--sig);color:var(--sig);display:flex;align-items:center;justify-content:center;font-size:12px}
+  .stage:last-child::after{display:none}
+  @media (max-width:980px){.pipe{grid-template-columns:1fr}.stage{border-right:0;border-bottom:1px solid var(--line)}.stage::after{right:50%;top:auto;bottom:-11px;transform:translateX(50%) rotate(90deg)}}
+
+  /* tables */
+  .tbl{width:100%;border-collapse:collapse;margin-top:30px;border:1px solid var(--line);font-size:14px}
+  .tbl th{font-family:var(--fm);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:13px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .tbl td{padding:13px 16px;border-bottom:1px solid var(--line2);color:var(--ink2)}
+  .tbl td b{color:var(--ink);font-weight:600}
+  .tbl .mono{color:var(--sig)}
+  .tbl-wrap{overflow-x:auto}
+
+  /* verification + run */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:46px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--line);padding:26px}
+  .panel h3{font-family:var(--fd);font-size:21px;font-weight:700}
+  .testline{font-family:var(--fm);font-size:12.5px;color:var(--ink2);padding:7px 0;border-bottom:1px solid var(--line2);display:flex;justify-content:space-between;gap:10px}
+  .testline b{color:var(--sig);font-weight:700}
+  pre.code{background:#04070c;border:1px solid var(--line2);padding:16px;font-family:var(--fm);font-size:12.5px;line-height:1.7;color:#c7d8e6;overflow-x:auto;margin-top:14px}
+  pre.code .c{color:var(--ink3)} pre.code .g{color:var(--sig)}
+  .steps{display:flex;flex-direction:column;gap:0;margin-top:8px}
+  .step{display:grid;grid-template-columns:38px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line2)}
+  .step .sn{font-family:var(--fm);color:var(--sig);font-weight:700;font-size:13px;border:1px solid var(--sig);width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+  .step p{color:var(--ink2);font-size:14px}
+  .step p b{color:var(--ink)}
+  @media (max-width:900px){.duo{grid-template-columns:1fr}}
+
+  /* CTA + footer */
+  .cta{border-top:1px solid var(--line);background:radial-gradient(70% 90% at 50% 110%, rgba(46,230,168,.10), transparent 60%),var(--bg2);text-align:center;padding:clamp(80px,12vh,140px) 0}
+  .cta h2{font-family:var(--fd);font-size:clamp(36px,6vw,72px);font-weight:700;letter-spacing:-.02em;line-height:1.02}
+  .cta h2 .serif{color:var(--sig)}
+  .cta p{color:var(--ink2);max-width:600px;margin:18px auto 0;font-size:16.5px}
+  footer{border-top:1px solid var(--line);padding:44px 0 34px;background:#03060a}
+  .foot-grid{display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap}
+  .foot-word{font-family:var(--fd);font-weight:700;font-size:clamp(52px,11vw,150px);line-height:.9;letter-spacing:.02em;color:transparent;-webkit-text-stroke:1px rgba(125,190,230,.28);text-align:center;margin-top:30px;user-select:none}
+  .foot-meta{font-family:var(--fm);font-size:11px;color:var(--ink3);line-height:1.9;letter-spacing:.04em}
+  .foot-meta a{color:var(--ink2)} .foot-meta a:hover{color:var(--sig)}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    html{scroll-behavior:auto}.rv{opacity:1;transform:none}.mq-track{animation:none}.scanline{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#">
+      <span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 L19 5"/></svg></span>
+      <span><b>IBVAP</b><small>Border Surveillance · C4ISR</small></span>
+    </a>
+    <div class="hud-strip" aria-hidden="true">
+      <span><span class="dot"></span>EDGE <b>AIR-GAPPED</b></span>
+      <span class="hide-m">CLOUD EGRESS <b>ZERO</b></span>
+      <span class="hide-m">SECTOR <b id="hudCoord">28.61°N 77.20°E</b></span>
+      <span><b id="hudClock">--:--:--</b> IST</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#engines">Engines</a>
+      <a href="#fusion">Threat Fusion</a>
+      <a href="#console">Console</a>
+      <a href="#run">Deploy</a>
+      <a class="btn sig sm" href="https://github.com/VivekGitNinja/IBVAP-AI-Border-Surveillance" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="grid-bg"></div>
+  <canvas id="radar" aria-hidden="true"></canvas>
+  <div class="wrap hero-in">
+    <div>
+      <p class="hero-kicker">Intelligent Border &amp; Perimeter Video Analytics Platform</p>
+      <h1>Eyes on the line.<br><span class="serif">Intelligence</span> at the edge.</h1>
+      <p class="hero-lede">IBVAP is an <b>air-gapped C4ISR operating system</b> for high-threat perimeters — autonomous neural perception, multi-target tracking, biometric identification and forensic evidence, running entirely on local edge hardware. <b>No cloud. No egress. No blind spots.</b></p>
+      <div class="hero-ctas">
+        <a class="btn sig" href="https://github.com/VivekGitNinja/IBVAP-AI-Border-Surveillance" target="_blank" rel="noopener">View the Code ↗</a>
+        <a class="btn ghost" href="#console">See the Command Console</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><b><em>&lt;30</em>ms</b><span>Neural inference</span></div>
+        <div class="hstat"><b>188<em>/188</em></b><span>Tests passing</span></div>
+        <div class="hstat"><b><em>0</em></b><span>Cloud dependencies</span></div>
+        <div class="hstat"><b>128<em>D</em></b><span>Face embeddings</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="feed hud">
+        <div class="feed-head">
+          <span><span class="rec"><i></i>REC</span> &nbsp;CAM-04 · EO/IR · SECTOR BRAVO</span>
+          <span id="feedClock">--:--:--</span>
+        </div>
+        <div class="feed-view">
+          <div class="terrain"></div>
+          <div class="fence"><span>VIRTUAL FENCE · RESTRICTED 0–50m</span></div>
+          <div class="scanline"></div>
+          <div class="bbox b1"><span class="tag">PERSON · 0.94 · T-0007</span></div>
+          <div class="bbox b2 warn"><span class="tag">VEHICLE · 0.88 · T-0012</span></div>
+          <div class="bbox b3 alert"><span class="tag">MATCH · WATCHLIST 0.91</span></div>
+        </div>
+        <div class="feed-foot">
+          <div>Threat Index<b id="feedThreat">62 · CAUTION</b></div>
+          <div>Active Tracks<b>3</b></div>
+          <div>Scene Luma<b>41 lux · ENHANCED</b></div>
+          <div>Evidence<b>SHA-256 SEALED</b></div>
+        </div>
+      </div>
+      <p class="feed-note">STYLIZED SIMULATION OF THE LIVE HUD — REAL CONSOLE BELOW</p>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="mq-track" id="mqTrack"></div></div>
+
+<!-- ================= PROBLEM ================= -->
+<section id="problem">
+  <div class="wrap">
+    <p class="kicker rv">The operational problem</p>
+    <h2 class="sec-title rv rv-d1">Conventional surveillance fails <span class="serif" style="color:var(--sig)">at the fence line.</span></h2>
+    <p class="sec-sub rv rv-d2">Commercial video analytics are architected for enterprise IT — fiber backhauls, cloud compute, sanitized lighting. Forward outposts offer none of that. IBVAP was engineered against the five failures that compromise perimeter readiness.</p>
+    <div class="fail-grid">
+      <article class="fail rv"><p class="num">FAILURE 01</p><h3>Sensor alarm fatigue</h3><p>Motion sensors fire on vegetation, wind and fauna until sentries mute the alerts entirely.</p><p class="big"><em>&gt;94%</em></p><p style="margin-top:2px">of motion-sensor alarms are false</p></article>
+      <article class="fail rv rv-d1"><p class="num">FAILURE 02</p><h3>Cloud infrastructure reliance</h3><p>Cloud backhauls collapse under jamming, severed fiber and zero-connectivity forward positions.</p><p class="big"><em>0</em> Mbps</p><p style="margin-top:2px">of usable bandwidth when it matters most</p></article>
+      <article class="fail rv rv-d2"><p class="num">FAILURE 03</p><h3>Nocturnal optical blindness</h3><p>Standard optics lose feature contrast in low-luma scenes — exactly when infiltrators move.</p><p class="big"><em>&gt;75%</em></p><p style="margin-top:2px">of breaches occur below 60 lux</p></article>
+      <article class="fail rv"><p class="num">FAILURE 04</p><h3>Siloed point systems</h3><p>Radar, face recognition and plate checkpoints run as islands — never fused into one tactical picture, so no single system can judge intent.</p></article>
+      <article class="fail rv rv-d1"><p class="num">FAILURE 05</p><h3>Evidence inadmissibility</h3><p>Forensic video is dismissed in court for broken chain-of-custody and missing cryptographic provenance — the capture succeeds, the prosecution fails.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ENGINES ================= -->
+<section id="engines" style="background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <p class="kicker rv">Perception core</p>
+    <h2 class="sec-title rv rv-d1">Three neural engines. <span class="serif" style="color:var(--sig)">One fused picture.</span></h2>
+    <p class="sec-sub rv rv-d2">A heterogeneous perception core runs deterministic inference on low-power edge silicon — every frame is detected, identified and read before it ever reaches a human screen.</p>
+    <div class="engines">
+      <article class="engine rv">
+        <p class="tagline">Engine 01 · Detection</p>
+        <h3>YOLOv11 edge detection with night enhancement</h3>
+        <p>Native PyTorch and ONNX execution paths tuned for sub-30ms per-frame inference, focused on low-profile tactical classes: person, vehicle, suspicious payload.</p>
+        <ul>
+          <li><b>Zero-DCE++ + CLAHE</b> — frames auto-route through low-luma enhancement when scene light drops under threshold</li>
+          <li><b>Continuous luma evaluation</b> restores edge gradients before feature extraction</li>
+          <li><b>EO/IR + drone + RTSP</b> heterogeneous sensor ingestion</li>
+        </ul>
+        <div class="viz"><div class="luxbar"><i></i></div>
+        <div class="plate-legend"><span>Night · &lt;60 lux</span><span style="margin-left:auto">Daylight</span></div></div>
+      </article>
+      <article class="engine rv rv-d1">
+        <p class="tagline">Engine 02 · Biometrics</p>
+        <h3>YuNet + SFace facial recognition</h3>
+        <p>Dual-stage biometric matching: YuNet localizes faces down to 20×20 pixels at ±60° yaw; SFace projects each face into a 128-dimensional embedding matched by cosine similarity against watchlist dossiers.</p>
+        <ul>
+          <li><b>128D unit-hypersphere embeddings</b> with normalized cosine matching</li>
+          <li><b>15-second debounce</b> suppresses repeat alerts per subject — zero dropped incidents, no sentry fatigue</li>
+          <li><b>Persistent MATCH box</b> stays locked on the tracked subject</li>
+        </ul>
+        <div class="viz"><div class="emb" id="embBars"></div>
+        <div class="plate-legend"><span>128-D embedding vector</span></div></div>
+      </article>
+      <article class="engine rv rv-d2">
+        <p class="tagline">Engine 03 · ANPR</p>
+        <h3>Indian HSRP plate recognition &amp; interdiction</h3>
+        <p>Dual-stage morphological OCR built for Indian High Security Registration Plates across all states — with a deterministic slot-position repair matrix that fixes classic OCR confusions by RTO syntax.</p>
+        <ul>
+          <li><b>Slot repair:</b> state slots force letters (0→O, 5→S), district slots force digits (O→0, B→8)</li>
+          <li><b>Watchlist interlock:</b> a flagged plate trips the barrier relay — <span class="mono">INTERCEPT_ENGAGED</span></li>
+          <li><b>Emergency banner + command-post siren</b> on stolen-vehicle hits</li>
+        </ul>
+        <div class="viz">
+          <div class="plate"><span class="a">D</span><span class="a">L</span><span class="n">0</span><span class="n">1</span><span class="a">A</span><span class="a">B</span><span class="n">1</span><span class="n">2</span><span class="n">3</span><span class="n">4</span></div>
+          <div class="plate-legend"><span style="color:var(--sig)">■ Alphabet slots</span><span style="color:var(--cyan)">■ Numeric slots</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRACKING ================= -->
+<section id="tracking">
+  <div class="wrap">
+    <p class="kicker rv">Spatiotemporal tracking</p>
+    <h2 class="sec-title rv rv-d1">Detection is a frame. <span class="serif" style="color:var(--sig)">Tracking is intent.</span></h2>
+    <p class="sec-sub rv rv-d2">ByteTrack association keeps persistent identities through occlusions and crossing trajectories, while operator-drawn geofences and behavioral rules turn movement into judgment.</p>
+    <div class="sector hud rv">
+      <svg viewBox="0 0 1200 380" role="img" aria-label="Sector map: zero line, restricted perimeter, sensitive buffer and monitoring zone with border outposts and tracked targets">
+        <defs>
+          <pattern id="sg" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(125,190,230,.07)"/></pattern>
+        </defs>
+        <rect width="1200" height="380" fill="url(#sg)"/>
+        <rect x="30" y="96" width="1140" height="86" fill="rgba(255,77,94,.08)"/>
+        <rect x="30" y="182" width="1140" height="74" fill="rgba(245,181,68,.05)"/>
+        <rect x="30" y="256" width="1140" height="96" fill="rgba(56,214,245,.04)"/>
+        <line x1="30" x2="1170" y1="96" y2="96" stroke="#e9f2f8" stroke-width="2" stroke-dasharray="10 6"/>
+        <text x="36" y="86" fill="#e9f2f8" font-family="JetBrains Mono" font-size="13" letter-spacing="2">ZERO LINE — BORDER DEMARCATION</text>
+        <text x="36" y="140" fill="#ff4d5e" font-family="JetBrains Mono" font-size="11" letter-spacing="2">RESTRICTED PERIMETER · 0–50m</text>
+        <text x="36" y="222" fill="#f5b544" font-family="JetBrains Mono" font-size="11" letter-spacing="2">SENSITIVE BUFFER · 50–200m</text>
+        <text x="36" y="296" fill="#38d6f5" font-family="JetBrains Mono" font-size="11" letter-spacing="2">MONITORING ZONE · 200–500m</text>
+        <g font-family="JetBrains Mono" font-size="11">
+          <g><polygon points="250,330 190,150 310,150" fill="rgba(46,230,168,.10)"/><circle cx="250" cy="330" r="9" fill="none" stroke="#2ee6a8" stroke-width="2"/><circle cx="250" cy="330" r="3" fill="#2ee6a8"/><text x="196" y="356" fill="#2ee6a8">BOP-01 · ALPHA</text></g>
+          <g><polygon points="600,330 530,150 670,150" fill="rgba(46,230,168,.10)"/><circle cx="600" cy="330" r="9" fill="none" stroke="#2ee6a8" stroke-width="2"/><circle cx="600" cy="330" r="3" fill="#2ee6a8"/><text x="544" y="356" fill="#2ee6a8">BOP-02 · BRAVO</text></g>
+          <g><polygon points="950,330 880,150 1020,150" fill="rgba(46,230,168,.10)"/><circle cx="950" cy="330" r="9" fill="none" stroke="#2ee6a8" stroke-width="2"/><circle cx="950" cy="330" r="3" fill="#2ee6a8"/><text x="888" y="356" fill="#2ee6a8">BOP-03 · CHARLIE</text></g>
+        </g>
+        <path id="trackPath" d="M180 70 C 300 130, 380 160, 470 220 S 640 300, 720 318" fill="none" stroke="#ff4d5e" stroke-width="2" stroke-dasharray="5 5"/>
+        <circle r="6" fill="#ff4d5e"><animateMotion dur="9s" repeatCount="indefinite" path="M180 70 C 300 130, 380 160, 470 220 S 640 300, 720 318"/></circle>
+        <g font-family="JetBrains Mono" font-size="11"><rect x="150" y="34" width="212" height="20" fill="rgba(255,77,94,.16)" stroke="#ff4d5e"/><text x="158" y="48" fill="#ffb3ba">T-0007 · PERSON · INBOUND</text></g>
+        <g font-family="JetBrains Mono" font-size="11"><circle cx="820" cy="150" r="5" fill="#f5b544"/><rect x="772" y="116" width="196" height="20" fill="rgba(245,181,68,.13)" stroke="#f5b544"/><text x="780" y="130" fill="#ffd9a0">T-0012 · VEHICLE · DWELL</text></g>
+      </svg>
+      <div class="sector-legend">
+        <span><i style="background:#e9f2f8"></i>Zero line</span>
+        <span><i style="background:#ff4d5e"></i>Restricted 0–50m</span>
+        <span><i style="background:#f5b544"></i>Sensitive 50–200m</span>
+        <span><i style="background:#38d6f5"></i>Monitoring 200–500m</span>
+        <span><i style="background:#2ee6a8"></i>BOP sensor FOV</span>
+      </div>
+    </div>
+    <div class="track-grid">
+      <div class="tcard rv"><p class="mono">TRACKING</p><h4>Persistent identities</h4><p>Kalman + ByteTrack association fuses high- and low-confidence detections, holding TrackIDs through vegetation crossings and occlusions.</p></div>
+      <div class="tcard rv rv-d1"><p class="mono">GEOFENCING</p><h4>Polygon exclusion zones</h4><p>Operators draw convex or concave multi-point polygons and directional tripwires directly on any camera perspective.</p></div>
+      <div class="tcard rv rv-d2"><p class="mono">BEHAVIOR</p><h4>Dwell &amp; loitering rules</h4><p>Dwell-time accumulators flag tracks lingering in sensitive sectors beyond configurable thresholds (τ &gt; 10s), with velocity vectors separating infiltration from lateral traffic.</p></div>
+      <div class="tcard rv rv-d3"><p class="mono">PAYLOAD</p><h4>Abandoned-object flags</h4><p>Stationary object proposals separated from their originating carrier track are flagged as potential abandoned payloads.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THREAT FUSION ================= -->
+<section id="fusion" style="background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <p class="kicker rv">Explainable threat fusion</p>
+    <h2 class="sec-title rv rv-d1">Not binary alarms. <span class="serif" style="color:var(--sig)">A scored judgment.</span></h2>
+    <p class="sec-sub rv rv-d2">Every prospective incident is scored 0–100 by a weighted multi-signal index — zone severity, dwell, infiltration direction, biometric match, ANPR flag and anomaly modifiers. Drag the score to see the escalation doctrine.</p>
+    <div class="fusion">
+      <div class="formula rv">
+        <p class="eq"><b>𝓣</b> = min(100, w<sub>z</sub>·Z<sub>sev</sub> + w<sub>d</sub>·D<sub>acc</sub> + w<sub>v</sub>·V<sub>dir</sub> + w<sub>b</sub>·B<sub>match</sub> + w<sub>a</sub>·A<sub>flag</sub> + Δ<sub>anomaly</sub>)</p>
+        <div class="signals">
+          <div class="signal"><span class="sym">Z_sev</span><span>Zone severity — RESTRICTED 1.0 · PATROL 0.6 · MONITORING 0.3</span><span class="w">[0–1]</span></div>
+          <div class="signal"><span class="sym">D_acc</span><span>Dwell-time accumulation factor</span><span class="w">[0–1]</span></div>
+          <div class="signal"><span class="sym">V_dir</span><span>Infiltration vector — cosine alignment with breach direction</span><span class="w">[0–1]</span></div>
+          <div class="signal"><span class="sym">B_match</span><span>Facial-recognition watchlist correlation</span><span class="w">[0–1]</span></div>
+          <div class="signal"><span class="sym">A_flag</span><span>Stolen-vehicle / ANPR watchlist index</span><span class="w">[0–1]</span></div>
+          <div class="signal"><span class="sym">Δ_anom</span><span>Anomaly modifier — e.g. dead-of-night weighting 23:00–04:00</span><span class="w">±</span></div>
+        </div>
+      </div>
+      <div class="slider-box rv rv-d1">
+        <p class="mono" style="font-size:10.5px;letter-spacing:.24em;color:var(--ink3)">THREAT INDEX 𝓣 — TRY IT</p>
+        <div class="score-read"><span class="score-num" id="scoreNum">62</span><span class="score-band" id="scoreBand">MEDIUM / CAUTION</span></div>
+        <input type="range" id="scoreRange" min="0" max="100" value="62" aria-label="Threat index score">
+        <div class="scalebar"><i style="background:#2ee6a8"></i><i style="background:#f5b544"></i><i style="background:#ff8a4d"></i><i style="background:#ff4d5e"></i></div>
+        <div class="scale-labels"><span>0 · LOW</span><span>40 · MEDIUM</span><span>70 · HIGH</span><span>85 · CRITICAL</span><span>100</span></div>
+        <div class="action-box" id="scoreAction"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VAULT ================= -->
+<section id="vault">
+  <div class="wrap">
+    <p class="kicker rv">Forensic evidence vault</p>
+    <h2 class="sec-title rv rv-d1">Captured on the line. <span class="serif" style="color:var(--sig)">Proven in court.</span></h2>
+    <p class="sec-sub rv rv-d2">Every incident frame, clip and operator action is sealed into a tamper-evident cryptographic chain — technical controls aligned with <b style="color:var(--ink)">Bharatiya Sakshya Adhiniyam 2023 §63</b> and <b style="color:var(--ink)">ISO/IEC 27037</b> digital-evidence handling.</p>
+    <div class="vault">
+      <div class="chain hud rv">
+        <p class="mono" style="font-size:10.5px;letter-spacing:.24em;color:var(--ink3);margin-bottom:16px">CHAIN OF CUSTODY — SHA-256 MERKLE CHAIN (ILLUSTRATIVE)</p>
+        <div class="block"><b>BLOCK #00417</b> · CAM-04 · INCIDENT IBVAP-20260921-065822<br><span class="hash" data-hash>9f2c…a41d</span><br>PREV <span class="hash">71be…09c3</span> · OPERATOR OP-2214 · SEALED ✓</div>
+        <div class="link-line"></div>
+        <div class="block"><b>BLOCK #00418</b> · CAM-07 · ANPR INTERCEPT JK-02-C-5678<br><span class="hash" data-hash>44d0…e8b1</span><br>PREV <span class="hash">9f2c…a41d</span> · OPERATOR OP-2214 · SEALED ✓</div>
+        <div class="link-line"></div>
+        <div class="block"><b>BLOCK #00419</b> · CAM-04 · FRS MATCH 0.91<br><span class="hash" data-hash>c7a3…5f90</span><br>PREV <span class="hash">44d0…e8b1</span> · OPERATOR OP-2214 · SEALED ✓</div>
+        <p class="mono" style="font-size:11px;color:var(--ink3);margin-top:16px">ℋ = SHA256(FrameBytes ∥ TimestampUTC ∥ CameraUUID) — any byte change breaks the chain.</p>
+      </div>
+      <div class="vault-cards">
+        <div class="vcard rv"><p class="mono">BSA 2023 · §63</p><h4>Legal certificates, generated</h4><p>PDF forensic certificates carry hash verification, camera calibration parameters, operator clearance ID and statutory declaration text.</p></div>
+        <div class="vcard rv rv-d1"><p class="mono">ISO/IEC 27037</p><h4>Custody audit ledger</h4><p>Immutable JSON manifests chain every hashed entry with operator sign-offs — a complete, inspectable chain of custody.</p></div>
+        <div class="vcard rv rv-d2"><p class="mono">TAMPER-EVIDENT</p><h4>Modification breaks the seal</h4><p>Hardware-salted hashing means altered evidence fails validation instantly — insider tampering included.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONSOLE ================= -->
+<section id="console" style="background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <p class="kicker rv">C4ISR command console</p>
+    <h2 class="sec-title rv rv-d1">One screen. <span class="serif" style="color:var(--sig)">Total situational awareness.</span></h2>
+    <p class="sec-sub rv rv-d2">An operator-first tactical console: live multi-feed grids over WebSocket/WebRTC, a GIS sector map, offline video forensics, QRT scramble generation and PTZ control. Real captures from the running system — click to enlarge.</p>
+    <div class="shots">
+      <figure class="shot rv" data-full="assets/console-command.jpg"><img src="assets/console-command.jpg" alt="IBVAP C4ISR Command dashboard with tactical border radar and sector matrix" loading="lazy"><figcaption><span class="mono">C4ISR COMMAND</span><b>Tactical border radar &amp; sector matrix</b><span>Zero-line demarcation, BOP sectors, live targets and QRT intercept vectors.</span></figcaption></figure>
+      <figure class="shot rv rv-d1" data-full="assets/console-studio.jpg"><img src="assets/console-studio.jpg" alt="IBVAP Tactical Video Studio running edge computer vision analysis" loading="lazy"><figcaption><span class="mono">VIDEO STUDIO</span><b>Offline forensics pipeline</b><span>Frame-by-frame CV inspection of patrol and drone footage with live telemetry.</span></figcaption></figure>
+      <figure class="shot rv" data-full="assets/console-anpr.jpg"><img src="assets/console-anpr.jpg" alt="IBVAP ANPR checkpost terminal with HSRP plate OCR stream" loading="lazy"><figcaption><span class="mono">ANPR CHECKPOST</span><b>Vehicle interdiction terminal</b><span>HSRP OCR stream, stolen-vehicle watchlist and armed barrier intercept.</span></figcaption></figure>
+      <figure class="shot rv rv-d1" data-full="assets/console-map.jpg"><img src="assets/console-map.jpg" alt="IBVAP geospatial situational awareness map with satellite basemap" loading="lazy"><figcaption><span class="mono">SITUATIONAL MAP</span><b>GIS geospatial awareness</b><span>Satellite basemap plotting outposts, fence coordinates and moving target vectors.</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PIPELINE ================= -->
+<section id="architecture">
+  <div class="wrap">
+    <p class="kicker rv">System architecture</p>
+    <h2 class="sec-title rv rv-d1">Sensor to SITREP in <span class="serif" style="color:var(--sig)">five stages.</span></h2>
+    <p class="sec-sub rv rv-d2">A modular, pipeline-isolated architecture built for asynchronous, deterministic real-time processing across multi-core edge silicon.</p>
+    <div class="pipe rv">
+      <div class="stage"><p class="n">STAGE 01</p><h4>Sensor ingestion</h4><p>USB/V4L2 webcams, multi-channel RTSP, EO/IR turrets, tethered drones and offline patrol media.</p></div>
+      <div class="stage"><p class="n">STAGE 02</p><h4>Neural perception</h4><p>YOLOv11 detection, YuNet + SFace biometrics and HSRP ANPR over a Zero-DCE++ low-luma front end.</p></div>
+      <div class="stage"><p class="n">STAGE 03</p><h4>Tracking &amp; geofencing</h4><p>ByteTrack trajectories, velocity vectors, dwell accumulators and polygon tripwires.</p></div>
+      <div class="stage"><p class="n">STAGE 04</p><h4>Threat fusion</h4><p>Explainable 0–100 threat index with temporal debounce and anti-spam heuristics.</p></div>
+      <div class="stage"><p class="n">STAGE 05</p><h4>Vault &amp; command</h4><p>BSA §63 evidence sealing in parallel with the C4ISR console, QRT scramble and SITREP dispatch.</p></div>
+    </div>
+
+    <div class="tbl-wrap rv">
+      <table class="tbl">
+        <thead><tr><th>Edge platform</th><th>Form factor</th><th>Accelerator</th><th>Power draw</th></tr></thead>
+        <tbody>
+          <tr><td><b>Apple Silicon (M-Series)</b></td><td>Tactical laptop / Mac Mini</td><td>Apple Neural Engine (MPS)</td><td class="mono">~28 W</td></tr>
+          <tr><td><b>NVIDIA Jetson AGX Orin</b></td><td>Ruggedized outpost box</td><td>2048-core Ampere + DLA</td><td class="mono">~40 W</td></tr>
+          <tr><td><b>NVIDIA RTX 4000 Ada</b></td><td>Tactical mobile command</td><td>TensorRT INT8 / FP16</td><td class="mono">~70 W</td></tr>
+          <tr><td><b>Intel Core i7 (13th Gen)</b></td><td>Industrial rugged box</td><td>OpenVINO / CPU AVX-512</td><td class="mono">~45 W</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mono rv" style="font-size:11px;color:var(--ink3);margin-top:12px">DESIGNED FOR SUB-30MS DETERMINISTIC INFERENCE WITHOUT SERVER RACKS OR EXTERNAL COOLING.</p>
+  </div>
+</section>
+
+<!-- ================= VERIFY + RUN ================= -->
+<section id="run" style="background:var(--bg2);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <p class="kicker rv">Verification &amp; deployment</p>
+    <h2 class="sec-title rv rv-d1">Proven by tests. <span class="serif" style="color:var(--sig)">Deployed in minutes.</span></h2>
+    <div class="duo">
+      <div class="panel rv">
+        <h3>188 / 188 automated tests passing</h3>
+        <p style="color:var(--ink2);font-size:14.5px;margin-top:8px">The suite covers tracking accuracy, OCR robustness, chaos failover and evidence hashing — run in CI on every push alongside the frontend build.</p>
+        <div style="margin-top:16px">
+          <div class="testline"><span>test_tracking · test_analysis_tracks</span><b>PASS</b></div>
+          <div class="testline"><span>test_anpr_night_face</span><b>PASS</b></div>
+          <div class="testline"><span>test_scoring · test_zones · test_geometry</span><b>PASS</b></div>
+          <div class="testline"><span>test_evidence · test_evidence_report</span><b>PASS</b></div>
+          <div class="testline"><span>test_chaos_resilience · test_security</span><b>PASS</b></div>
+          <div class="testline"><span>test_real_media_pipeline · test_ptz_and_nvr</span><b>PASS</b></div>
+          <div class="testline"><span>test_system_integrity · test_observability</span><b>PASS</b></div>
+        </div>
+        <pre class="code"><span class="c"># full verification suite</span>
+.venv/bin/pytest backend/tests/ -v
+<span class="g">188 passed in 35.06s</span></pre>
+      </div>
+      <div class="panel rv rv-d1">
+        <h3>Run it on your own edge box</h3>
+        <div class="steps">
+          <div class="step"><span class="sn">1</span><p><b>Clone &amp; install</b> — Python 3.11+, Node 18+, ffmpeg, tesseract-ocr.</p></div>
+          <div class="step"><span class="sn">2</span><p><b>Initialize</b> — create the SQLite schema and verify neural models.</p></div>
+          <div class="step"><span class="sn">3</span><p><b>Launch backend</b> — perception API on port 8001 with OpenAPI docs.</p></div>
+          <div class="step"><span class="sn">4</span><p><b>Launch console</b> — tactical command deck on port 5173.</p></div>
+        </div>
+        <pre class="code">git clone https://github.com/VivekGitNinja/IBVAP-AI-Border-Surveillance.git
+cd IBVAP-AI-Border-Surveillance
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r backend/requirements.txt
+.venv/bin/python3 -m uvicorn backend.app.main:app \
+  --host 0.0.0.0 --port 8001
+<span class="c"># second terminal</span>
+cd frontend &amp;&amp; npm install &amp;&amp; npm run dev</pre>
+        <p style="color:var(--ink2);font-size:13.5px;margin-top:14px">Zero-trust RBAC clearances — <span class="mono" style="color:var(--sig)">ADMIN</span> · <span class="mono" style="color:var(--sig)">COMMANDER</span> · <span class="mono" style="color:var(--sig)">OPERATOR</span> — gate every API route and console view. Air-gapped container manifests provision a forward base offline in ~3 minutes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta">
+  <div class="wrap">
+    <p class="kicker rv" style="justify-content:center">Open source · Edge-native · Air-gapped</p>
+    <h2 class="rv rv-d1">The perimeter never sleeps.<br><span class="serif">Neither does IBVAP.</span></h2>
+    <p class="rv rv-d2">Explore the full codebase — perception engines, threat-fusion mathematics, evidence vault and the C4ISR console — in the repository.</p>
+    <div class="hero-ctas rv rv-d3" style="justify-content:center">
+      <a class="btn sig" href="https://github.com/VivekGitNinja/IBVAP-AI-Border-Surveillance" target="_blank" rel="noopener">Open the Repository ↗</a>
+      <a class="btn ghost" href="#engines">Back to the Engines</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <p class="foot-meta">
+        IBVAP — INTELLIGENT BORDER &amp; PERIMETER VIDEO ANALYTICS PLATFORM<br>
+        TACTICAL C4ISR FOR BORDER OUTPOSTS · EDGE-NATIVE · ZERO CLOUD EGRESS<br>
+        STACK: PYTHON · FASTAPI · PYTORCH/ONNX · OPENCV · REACT · LEAFLET · WEBSOCKETS/WEBRTC
+      </p>
+      <p class="foot-meta" style="text-align:right">
+        <a href="https://github.com/VivekGitNinja/IBVAP-AI-Border-Surveillance" target="_blank" rel="noopener">GITHUB REPOSITORY ↗</a><br>
+        CONSOLE CAPTURES FROM THE RUNNING SYSTEM (E2E EVIDENCE SET)<br>
+        SHOWCASE SITE — THE OPERATIONAL CONSOLE RUNS LOCALLY WITH ITS BACKEND
+      </p>
+    </div>
+    <div class="foot-word" aria-hidden="true">IBVAP</div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Enlarged console capture">
+  <button id="lbClose" aria-label="Close">✕</button>
+  <img id="lbImg" src="" alt="Enlarged IBVAP console capture">
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* marquee */
+const MQ = ['YOLOv11 Detection','ByteTrack Tracking','SFace 128D Biometrics','HSRP ANPR','Zero-DCE++ Night Enhancement','Threat Fusion 0–100','BSA 2023 §63 Vault','SHA-256 Merkle Chain','WebRTC Telemetry','GIS Sector Map','QRT Scramble','Air-Gapped Edge'];
+$('mqTrack').innerHTML = (MQ.map(t => '<span>' + t + '</span><i>◆</i>').join('')).repeat(2);
+
+/* clocks (IST) */
+function istNow(){
+  const now = new Date();
+  const ist = new Date(now.getTime() + (now.getTimezoneOffset() + 330) * 60000);
+  const p = n => String(n).padStart(2, '0');
+  return p(ist.getHours()) + ':' + p(ist.getMinutes()) + ':' + p(ist.getSeconds());
+}
+function tickClock(){ const t = istNow(); $('hudClock').textContent = t; $('feedClock').textContent = t + ' IST'; }
+tickClock(); setInterval(tickClock, 1000);
+
+/* coordinate jitter (HUD flavor) */
+let lat = 28.61, lon = 77.20;
+setInterval(() => {
+  lat += (Math.random() - .5) * .004; lon += (Math.random() - .5) * .004;
+  $('hudCoord').textContent = lat.toFixed(2) + '°N ' + lon.toFixed(2) + '°E';
+}, 2600);
+
+/* feed threat readout cycles through doctrine bands */
+const FEED_STATES = [['38 · ADVISORY','#2ee6a8'],['62 · CAUTION','#f5b544'],['74 · ALERT','#ff8a4d'],['57 · CAUTION','#f5b544']];
+let fi = 1;
+setInterval(() => {
+  fi = (fi + 1) % FEED_STATES.length;
+  const el = $('feedThreat');
+  el.textContent = FEED_STATES[fi][0]; el.style.color = FEED_STATES[fi][1];
+}, 4200);
+$('feedThreat').style.color = '#f5b544';
+
+/* embedding bars */
+(function(){
+  const box = $('embBars'); let h = '';
+  for (let i = 0; i < 42; i++){
+    const v = 18 + Math.abs(Math.sin(i * 1.7)) * 74 + (i % 5) * 2;
+    h += '<i style="height:' + v.toFixed(0) + '%"></i>';
+  }
+  box.innerHTML = h;
+})();
+
+/* radar canvas */
+(function(){
+  const cv = $('radar'); const ctx = cv.getContext('2d');
+  let W = 0, H = 0, ang = 0, raf = null, running = true;
+  const blips = [];
+  for (let i = 0; i < 14; i++) blips.push({ a: Math.random() * Math.PI * 2, r: .18 + Math.random() * .78, life: Math.random() });
+  function resize(){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .48;
+    ctx.strokeStyle = 'rgba(46,230,168,.20)'; ctx.lineWidth = 1;
+    [.25, .5, .75, 1].forEach(f => { ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); ctx.stroke(); });
+    ctx.strokeStyle = 'rgba(46,230,168,.10)';
+    for (let i = 0; i < 12; i++){
+      const a = i * Math.PI / 6;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
+    }
+    const grad = ctx.createConicGradient ? ctx.createConicGradient(ang, cx, cy) : null;
+    if (grad){
+      grad.addColorStop(0, 'rgba(46,230,168,.34)'); grad.addColorStop(.12, 'rgba(46,230,168,.05)'); grad.addColorStop(.25, 'rgba(46,230,168,0)'); grad.addColorStop(1, 'rgba(46,230,168,0)');
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(46,230,168,.85)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); ctx.stroke();
+    blips.forEach(b => {
+      let d = (ang - b.a) % (Math.PI * 2); if (d < 0) d += Math.PI * 2;
+      const glow = Math.max(0, 1 - d / 1.6);
+      const x = cx + Math.cos(b.a) * R * b.r, y = cy + Math.sin(b.a) * R * b.r;
+      ctx.globalAlpha = .14 + glow * .86;
+      ctx.fillStyle = glow > .55 ? '#ff4d5e' : '#2ee6a8';
+      ctx.beginPath(); ctx.arc(x, y, 2.4 + glow * 2.2, 0, Math.PI * 2); ctx.fill();
+      if (glow > .4){ ctx.globalAlpha = glow * .5; ctx.beginPath(); ctx.arc(x, y, 8 + (1 - glow) * 14, 0, Math.PI * 2); ctx.strokeStyle = ctx.fillStyle; ctx.stroke(); }
+    });
+    ctx.globalAlpha = 1;
+  }
+  function frame(){ if (!running){ raf = null; return; } ang += .006; draw(); raf = requestAnimationFrame(frame); }
+  resize(); window.addEventListener('resize', resize);
+  new IntersectionObserver(en => {
+    running = en[0].isIntersecting && !reduced;
+    if (running && !raf) raf = requestAnimationFrame(frame);
+    if (!running){ if (raf) cancelAnimationFrame(raf); raf = null; draw(); }
+  }).observe(cv);
+  if (reduced) draw(); else raf = requestAnimationFrame(frame);
+})();
+
+/* reveal on scroll */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+/* threat slider */
+const BANDS = [
+  { max: 39, name: 'LOW / ADVISORY', color: '#2ee6a8', action: '<b>Silent handling.</b> The event is logged to the telemetry database with a green HUD box and a silent audit trail. No sentry interruption.' },
+  { max: 69, name: 'MEDIUM / CAUTION', color: '#f5b544', action: '<b>Sentry alert.</b> A caution alert is displayed with a yellow tracking highlight, and the PTZ camera auto-centers on the target.' },
+  { max: 84, name: 'HIGH / ALERT', color: '#ff8a4d', action: '<b>Audio alert.</b> An alert chime sounds, the incident enters the triage queue and the video clip is buffered for evidence sealing.' },
+  { max: 100, name: 'CRITICAL / BREACH', color: '#ff4d5e', action: '<b>Full response.</b> Red HUD strobe, continuous klaxon, an automated QRT scramble payload is prepared and the barrier intercept is tripped.' }
+];
+function setScore(v){
+  const b = BANDS.find(x => v <= x.max) || BANDS[3];
+  $('scoreNum').textContent = v;
+  $('scoreNum').style.color = b.color;
+  $('scoreBand').textContent = b.name;
+  $('scoreBand').style.color = b.color;
+  $('scoreAction').innerHTML = b.action;
+  $('scoreRange').style.accentColor = b.color;
+}
+$('scoreRange').addEventListener('input', e => setScore(+e.target.value));
+setScore(62);
+
+/* hash ticker (illustrative values cycle) */
+const HEX = '0123456789abcdef';
+function fakeHash(){ let s = ''; for (let i = 0; i < 4; i++) s += HEX[Math.floor(Math.random() * 16)]; let t = ''; for (let i = 0; i < 4; i++) t += HEX[Math.floor(Math.random() * 16)]; return s + '…' + t; }
+if (!reduced) setInterval(() => document.querySelectorAll('[data-hash]').forEach(el => { el.textContent = fakeHash(); }), 3400);
+
+/* lightbox */
+const lb = $('lightbox');
+document.querySelectorAll('.shot').forEach(fig => fig.addEventListener('click', () => {
+  $('lbImg').src = fig.dataset.full; lb.classList.add('open');
+}));
+$('lbClose').addEventListener('click', () => lb.classList.remove('open'));
+lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+</body>
+</html>
