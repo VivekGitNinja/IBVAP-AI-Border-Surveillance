@@ -32,6 +32,7 @@
   h2{font-family:var(--fd);font-weight:800;text-transform:uppercase;font-size:clamp(32px,5.2vw,72px);line-height:.98;letter-spacing:-.02em;margin-top:16px}
   .sub{color:var(--bone70);font-size:clamp(15px,1.6vw,18px);max-width:640px;margin-top:18px}
   .section{padding:clamp(84px,13vh,150px) 0}
+  section[id]{scroll-margin-top:96px}
   .btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;font-family:var(--fd);font-weight:700;font-size:15px;text-decoration:none;min-height:52px;padding:0 28px;transition:filter .25s,transform .15s,background .25s;border:1px solid transparent}
   .btn:active{transform:scale(.98)}
   .btn-amber{background:var(--amber);color:#000}
@@ -63,7 +64,7 @@
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,132,.5)}70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
   @media (max-width:700px){.hero-hud .coords{display:none}}
   /* animated tracking reticle traversing the footprints */
-  .reticle{position:absolute;z-index:2;width:118px;height:86px;pointer-events:none;animation:track 17s ease-in-out infinite alternate}
+  .reticle{position:absolute;z-index:4;width:118px;height:86px;pointer-events:none;animation:track 17s ease-in-out infinite alternate}
   .reticle i{position:absolute;width:22px;height:22px;border:2px solid var(--amber)}
   .reticle i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
   .reticle i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
@@ -75,7 +76,7 @@
   .reticle .cross::before{left:50%;top:0;width:1.5px;height:100%;transform:translateX(-50%)}
   .reticle .cross::after{top:50%;left:0;height:1.5px;width:100%;transform:translateY(-50%)}
   @keyframes track{
-    0%{left:4%;top:56%} 22%{left:20%;top:50%} 45%{left:38%;top:54%} 68%{left:56%;top:47%} 100%{left:76%;top:52%}
+    0%{left:4%;top:44%} 22%{left:20%;top:39%} 45%{left:38%;top:43%} 68%{left:56%;top:38%} 100%{left:76%;top:42%}
   }
   @media (max-width:700px){.reticle{width:84px;height:64px}}
   .hero-body{position:relative;z-index:3;padding:0 clamp(18px,4.5vw,64px) 0;width:100%;max-width:1440px;margin:0 auto}
@@ -126,16 +127,16 @@
 
   /* ---------- capabilities ---------- */
   .cap-list{border-top:1px solid var(--line);margin-top:48px}
-  .cap-row{display:grid;grid-template-columns:110px 1fr auto;gap:clamp(14px,3vw,44px);align-items:center;padding:clamp(24px,4vh,40px) 6px;border-bottom:1px solid var(--line);position:relative;cursor:pointer;transition:background .35s}
+  .cap-row{display:grid;grid-template-columns:110px 1fr auto;gap:clamp(14px,3vw,44px);align-items:start;padding:clamp(24px,4vh,40px) 6px;border-bottom:1px solid var(--line);position:relative;cursor:pointer;transition:background .35s}
   .cap-row:hover,.cap-row.active{background:rgba(242,239,233,.03)}
-  .cap-idx{font-family:var(--fm);font-size:12px;letter-spacing:.2em;color:var(--bone45)}
+  .cap-idx{font-family:var(--fm);font-size:12px;letter-spacing:.2em;color:var(--bone45);padding-top:16px}
   .cap-name{font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:clamp(30px,5.4vw,68px);line-height:.95;letter-spacing:-.015em;transition:color .3s,transform .45s var(--ease)}
   .cap-row:hover .cap-name,.cap-row.active .cap-name{color:var(--amber);transform:translateX(10px)}
   .cap-desc{color:var(--bone70);font-size:15px;max-width:560px;margin-top:10px}
   .cap-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
   .chip{font-family:var(--fm);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--bone70)}
   .chip b{color:var(--amber);font-weight:700}
-  .cap-arrow{font-family:var(--fd);font-size:26px;color:var(--bone45);transition:.3s}
+  .cap-arrow{font-family:var(--fd);font-size:26px;color:var(--bone45);transition:.3s;padding-top:8px}
   .cap-row:hover .cap-arrow,.cap-row.active .cap-arrow{color:var(--amber);transform:rotate(45deg)}
   .cap-img{display:none;margin-top:18px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
   .cap-img img{width:100%;height:auto;display:block}
@@ -167,7 +168,10 @@
   .threat-bar{height:10px;border-radius:999px;background:linear-gradient(90deg,var(--green) 0 40%,#FFD60A 40% 70%,#FF8A3D 70% 85%,var(--red) 85% 100%);margin-top:22px;position:relative}
   .threat-marker{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #000;transform:translate(-50%,-50%);transition:left .2s;box-shadow:0 2px 10px rgba(0,0,0,.5)}
   input[type="range"].threat-slider{width:100%;margin-top:26px;accent-color:var(--amber);height:44px;cursor:pointer}
-  .threat-scale{display:flex;justify-content:space-between;font-family:var(--fm);font-size:10px;letter-spacing:.14em;color:var(--bone45)}
+  .threat-scale{position:relative;height:16px;font-family:var(--fm);font-size:10px;letter-spacing:.14em;color:var(--bone45)}
+  .threat-scale span{position:absolute;transform:translateX(-50%)}
+  .threat-scale span:first-child{transform:none}
+  .threat-scale span:last-child{transform:translateX(-100%)}
   .formula{font-family:var(--fm);font-size:clamp(13px,1.7vw,17px);line-height:1.9;color:var(--bone70);border:1px solid var(--line);border-radius:18px;padding:22px;background:rgba(0,0,0,.35)}
   .formula b{color:var(--amber);font-weight:700}
   .signals{margin-top:18px;display:flex;flex-direction:column}
@@ -209,8 +213,8 @@
   .final p{color:var(--bone70);margin-top:18px;font-size:14.5px}
 
   footer{border-top:1px solid var(--line2);padding:56px 0 38px;overflow:hidden}
-  .foot-word{font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:clamp(70px,16.5vw,240px);line-height:.84;letter-spacing:-.02em;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(242,239,233,.18);user-select:none}
-  .foot-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:30px;color:var(--bone45);font-size:12.5px;line-height:1.8}
+  .foot-word{font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:clamp(70px,16.5vw,240px);line-height:.84;letter-spacing:-.02em;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(242,239,233,.34);user-select:none}
+  .foot-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:30px;color:var(--bone70);font-size:12.5px;line-height:1.8}
   .foot-meta a{color:var(--bone70);text-decoration:none}
   .foot-meta a:hover{color:var(--amber)}
 
@@ -257,7 +261,7 @@
   <span class="hero-credit">Thar Desert · Vyacheslav Argenberg · CC BY 4.0</span>
   <div class="hero-body">
     <p class="hero-meta">Air-gapped · Edge-native · C4ISR · v2.4</p>
-    <h1 class="hero-title">IBVAP<span class="reg">®</span></h1>
+    <h1 class="hero-title">IBVAP</h1>
     <p class="hero-sub">Intelligent Border &amp; Perimeter<br>Video Analytics Platform</p>
     <p class="hero-desc">Autonomous edge perception and tactical command for high-threat perimeters — engineered for zero-bandwidth, harsh-climate forward environments where cloud reliance is an operational vulnerability. Every crossing leaves a trace. IBVAP reads it in under 30 milliseconds.</p>
     <div class="hero-ctas">
@@ -311,63 +315,63 @@
     <h2 class="rv rv-d1">Six engines.<br>One tactical picture.</h2>
     <p class="sub rv rv-d2">Hover or tap a capability to see the console behind it. Every engine runs on the edge — no frame ever leaves the perimeter.</p>
     <div class="cap-list" id="capList">
-      <article class="cap-row rv" data-img="assets/console-studio.jpg" tabindex="0">
+      <article class="cap-row rv" data-img="assets/console-studio-crop.jpg" tabindex="0">
         <span class="cap-idx">CAP—01</span>
         <div>
           <h3 class="cap-name">Perception</h3>
           <p class="cap-desc">YOLOv11/YOLO26 detection for person, vehicle and suspicious payload — with Zero-DCE++ / CLAHE night enhancement that engages automatically below 60 lux, restoring optical gradients before feature extraction.</p>
           <div class="cap-chips"><span class="chip"><b>&lt;30ms</b> per frame</span><span class="chip">Zero-DCE++ + CLAHE</span><span class="chip">&lt;60 lux auto-enhance</span><span class="chip">PyTorch · ONNX</span></div>
-          <div class="cap-img"><img src="assets/console-studio.jpg" alt="IBVAP Video Studio console with detection overlays" loading="lazy"></div>
+          <div class="cap-img"><img src="assets/console-studio-crop.jpg" alt="IBVAP Video Studio console with detection overlays" loading="lazy"></div>
         </div>
         <span class="cap-arrow">↗</span>
       </article>
-      <article class="cap-row rv" data-img="assets/console-command.jpg" tabindex="0">
+      <article class="cap-row rv" data-img="assets/console-command-crop.jpg" tabindex="0">
         <span class="cap-idx">CAP—02</span>
         <div>
           <h3 class="cap-name">Identity</h3>
           <p class="cap-desc">Dual-stage biometrics: YuNet localizes faces down to 20 pixels at ±60° yaw; SFace projects them into a 128-dimensional embedding space matched by cosine similarity against watchlist dossiers — with a 15-second debounce that kills alert spam, never the track.</p>
           <div class="cap-chips"><span class="chip"><b>128D</b> embeddings</span><span class="chip">20px faces · ±60° yaw</span><span class="chip">15s debounce</span></div>
-          <div class="cap-img"><img src="assets/console-command.jpg" alt="IBVAP C4ISR command console" loading="lazy"></div>
+          <div class="cap-img"><img src="assets/console-command-crop.jpg" alt="IBVAP C4ISR command console" loading="lazy"></div>
         </div>
         <span class="cap-arrow">↗</span>
       </article>
-      <article class="cap-row rv" data-img="assets/console-anpr.jpg" tabindex="0">
+      <article class="cap-row rv" data-img="assets/console-anpr-crop.jpg" tabindex="0">
         <span class="cap-idx">CAP—03</span>
         <div>
           <h3 class="cap-name">Interdiction</h3>
           <p class="cap-desc">Indian HSRP number-plate recognition across all states and UTs, with a deterministic slot-position repair matrix that fixes OCR confusions by RTO syntax — wired to automated barrier interdiction at checkpoints.</p>
           <div class="cap-chips"><span class="chip">HSRP OCR</span><span class="chip">Slot-repair matrix</span><span class="chip">Barrier servo relay</span></div>
-          <div class="cap-img"><img src="assets/console-anpr.jpg" alt="IBVAP ANPR checkpost console" loading="lazy"></div>
+          <div class="cap-img"><img src="assets/console-anpr-crop.jpg" alt="IBVAP ANPR checkpost console" loading="lazy"></div>
         </div>
         <span class="cap-arrow">↗</span>
       </article>
-      <article class="cap-row rv" data-img="assets/console-map.jpg" tabindex="0">
+      <article class="cap-row rv" data-img="assets/console-map-crop.jpg" tabindex="0">
         <span class="cap-idx">CAP—04</span>
         <div>
           <h3 class="cap-name">Tracking</h3>
           <p class="cap-desc">ByteTrack trajectory association with persistent IDs, directional velocity vectors and dwell-time accumulators — over multi-point convex/concave polygon geofences and tripwires on a GIS sector map.</p>
           <div class="cap-chips"><span class="chip">ByteTrack</span><span class="chip">Polygon geofences</span><span class="chip">Dwell-time vectors</span></div>
-          <div class="cap-img"><img src="assets/console-map.jpg" alt="IBVAP situational sector map" loading="lazy"></div>
+          <div class="cap-img"><img src="assets/console-map-crop.jpg" alt="IBVAP situational sector map" loading="lazy"></div>
         </div>
         <span class="cap-arrow">↗</span>
       </article>
-      <article class="cap-row rv" data-img="assets/console-command.jpg" tabindex="0">
+      <article class="cap-row rv" data-img="assets/console-command-crop.jpg" tabindex="0">
         <span class="cap-idx">CAP—05</span>
         <div>
           <h3 class="cap-name">Fusion</h3>
           <p class="cap-desc">An explainable multi-signal threat index (0–100) replaces binary trip alarms — zone severity, dwell, infiltration vector, biometric and ANPR matches fused into one auditable score with a four-band escalation doctrine.</p>
           <div class="cap-chips"><span class="chip"><b>0–100</b> threat index</span><span class="chip">4-band doctrine</span><span class="chip">Anti-spam heuristics</span></div>
-          <div class="cap-img"><img src="assets/console-command.jpg" alt="IBVAP threat fusion command view" loading="lazy"></div>
+          <div class="cap-img"><img src="assets/console-command-crop.jpg" alt="IBVAP threat fusion command view" loading="lazy"></div>
         </div>
         <span class="cap-arrow">↗</span>
       </article>
-      <article class="cap-row rv" data-img="assets/console-studio.jpg" tabindex="0">
+      <article class="cap-row rv" data-img="assets/console-command-crop.jpg" tabindex="0">
         <span class="cap-idx">CAP—06</span>
         <div>
           <h3 class="cap-name">Evidence</h3>
           <p class="cap-desc">A tamper-evident forensic vault: SHA-256 digest computation, Merkle-chained manifests, hardware-salted provenance and legal certificate export — built to BSA 2023 §63 and ISO/IEC 27037 custody standards.</p>
           <div class="cap-chips"><span class="chip">SHA-256 Merkle chain</span><span class="chip">BSA 2023 §63</span><span class="chip">ISO 27037</span></div>
-          <div class="cap-img"><img src="assets/console-studio.jpg" alt="IBVAP evidence studio view" loading="lazy"></div>
+          <div class="cap-img"><img src="assets/console-command-crop.jpg" alt="IBVAP command view showing 100 percent SHA-256 hash integrity" loading="lazy"></div>
         </div>
         <span class="cap-arrow">↗</span>
       </article>
@@ -383,13 +387,13 @@
     <p class="sub rv rv-d2">Real captures from the platform's end-to-end verification set — the same console operators run at the forward edge.</p>
     <div class="console-frame rv">
       <div class="console-bar"><i></i><i></i><i></i><span class="url">IBVAP · TACTICAL COMMAND DECK · localhost:5173</span></div>
-      <div class="console-view"><img id="consoleImg" src="assets/console-command.jpg" alt="IBVAP C4ISR command console with radar and telemetry"></div>
+      <div class="console-view"><img id="consoleImg" src="assets/console-command-crop.jpg" alt="IBVAP C4ISR command console with radar and telemetry"></div>
     </div>
     <div class="console-tabs" role="tablist" aria-label="Console views">
-      <button role="tab" aria-selected="true" data-src="assets/console-command.jpg" data-cap="C4ISR COMMAND — radar picture, live telemetry matrix, threat queue" data-alt="IBVAP C4ISR command console with radar and telemetry">Command</button>
-      <button role="tab" aria-selected="false" data-src="assets/console-studio.jpg" data-cap="VIDEO STUDIO — offline forensic footage analysis with detection overlays" data-alt="IBVAP Video Studio with detection overlays">Video Studio</button>
-      <button role="tab" aria-selected="false" data-src="assets/console-anpr.jpg" data-cap="ANPR CHECKPOST — HSRP plate reads, watchlist matching, barrier control" data-alt="IBVAP ANPR checkpost console">ANPR Checkpost</button>
-      <button role="tab" aria-selected="false" data-src="assets/console-map.jpg" data-cap="SITUATIONAL MAP — GIS sector view, geofences, track vectors" data-alt="IBVAP situational sector map">Sector Map</button>
+      <button role="tab" aria-selected="true" data-src="assets/console-command-crop.jpg" data-cap="C4ISR COMMAND — radar picture, live telemetry matrix, threat queue" data-alt="IBVAP C4ISR command console with radar and telemetry">Command</button>
+      <button role="tab" aria-selected="false" data-src="assets/console-studio-crop.jpg" data-cap="EDGE CV TELEMETRY — live pipeline: 56/60 frames, 70 detections, 16 incidents, BSA §63 PDF export" data-alt="IBVAP Video Studio with detection overlays">Video Studio</button>
+      <button role="tab" aria-selected="false" data-src="assets/console-anpr-crop.jpg" data-cap="ANPR CHECKPOST — HSRP plate reads, watchlist matching, barrier control" data-alt="IBVAP ANPR checkpost console">ANPR Checkpost</button>
+      <button role="tab" aria-selected="false" data-src="assets/console-map-crop.jpg" data-cap="SECTOR MAP — ESRI satellite basemap with geofenced sector tiles" data-alt="IBVAP situational sector map">Sector Map</button>
     </div>
     <p class="console-cap" id="consoleCap">C4ISR COMMAND — radar picture, live telemetry matrix, threat queue</p>
   </div>
@@ -407,7 +411,7 @@
         <p class="threat-action" id="threatAction">Logged to the telemetry database. HUD shows a green bounding box; silent audit trail.</p>
         <div class="threat-bar"><span class="threat-marker" id="threatMarker" style="left:24%"></span></div>
         <input class="threat-slider" id="threatSlider" type="range" min="0" max="100" value="24" aria-label="Threat index">
-        <div class="threat-scale"><span>0</span><span>40</span><span>70</span><span>85</span><span>100</span></div>
+        <div class="threat-scale"><span style="left:0">0</span><span style="left:40%">40</span><span style="left:70%">70</span><span style="left:85%">85</span><span style="left:100%">100</span></div>
       </div>
       <div class="rv rv-d1">
         <div class="formula">𝓣 = min(100, <b>w<sub>z</sub>·Z<sub>sev</sub></b> + <b>w<sub>d</sub>·D<sub>acc</sub></b> + <b>w<sub>v</sub>·V<sub>dir</sub></b> + <b>w<sub>b</sub>·B<sub>match</sub></b> + <b>w<sub>a</sub>·A<sub>flag</sub></b> + <b>Δ<sub>anomaly</sub></b>)</div>
@@ -433,7 +437,7 @@
       <div class="stage"><span class="sn">STAGE—02</span><h3>Neural perception</h3><p>YOLOv11 detection, YuNet + SFace biometrics, HSRP ANPR — with Zero-DCE++/CLAHE night enhancement.</p><div class="arr">→</div></div>
       <div class="stage"><span class="sn">STAGE—03</span><h3>Tracking engine</h3><p>ByteTrack association, velocity vectors, dwell accumulators, polygon geofences and tripwires.</p><div class="arr">→</div></div>
       <div class="stage"><span class="sn">STAGE—04</span><h3>Threat fusion</h3><p>Multi-signal weighted index (0–100), temporal debounce, anti-spam heuristic arbitration.</p><div class="arr">→</div></div>
-      <div class="stage"><span class="sn">STAGE—05</span><h3>Vault + console</h3><p>BSA §63 evidence vault with Merkle chaining, and the C4ISR console with QRT scramble dispatch.</p><div class="arr">◆</div></div>
+      <div class="stage"><span class="sn">STAGE—05</span><h3>Vault + console</h3><p>BSA §63 evidence vault with Merkle chaining, and the C4ISR console with QRT scramble dispatch.</p><div class="arr">●</div></div>
     </div>
   </div>
 </section>
@@ -476,9 +480,6 @@ cd frontend &amp;&amp; npm install &amp;&amp; npm run dev</pre>
           <div class="req"><span>Access</span><b>Zero-trust RBAC clearances</b></div>
           <div class="req"><span>Verification</span><b>188/188 tests passing</b></div>
         </div>
-        <a class="btn btn-amber" href="https://github.com/VivekGitNinja/IBVAP-AI-Border-Surveillance" target="_blank" rel="noopener" style="margin-top:26px">Open the repository
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-        </a>
       </div>
     </div>
   </div>
@@ -568,6 +569,7 @@ capRows.forEach(function(row){
     var was = row.classList.contains('active');
     capRows.forEach(function(r){ r.classList.remove('active'); });
     if (!was) row.classList.add('active');
+    preview.classList.remove('on');
   });
   row.addEventListener('keydown', function(e){
     if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); row.click(); }
@@ -583,7 +585,7 @@ capRows.forEach(function(row){
 if (finePointer){
   window.addEventListener('pointermove', function(e){
     var x = Math.min(window.innerWidth - 450, e.clientX + 28);
-    var y = Math.max(16, Math.min(window.innerHeight - 300, e.clientY - 130));
+    var y = Math.max(96, Math.min(window.innerHeight - 300, e.clientY - 130));
     preview.style.left = x + 'px';
     preview.style.top = y + 'px';
   }, { passive: true });
